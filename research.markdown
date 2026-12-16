@@ -2,7 +2,7 @@
 layout: page
 title: Research
 permalink: /research/
-description: Damian Villarreal's research on machine learning for security: federated learning and network detection.
+description: "Damian Villarreal's research on machine learning for security: federated learning and network detection."
 ---
 
 I work on machine learning for security at UTRGV, with a focus on federated learning and network detection.
