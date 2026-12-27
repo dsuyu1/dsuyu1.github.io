@@ -25,4 +25,4 @@
     <p class="gh-more"><a href="{{ gh }}">See all on GitHub</a><span class="gh-updated"></span></p>
   </div>
 </section>
-<script src="{{ '/assets/js/github-activity.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/github-activity.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

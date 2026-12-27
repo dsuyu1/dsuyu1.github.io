@@ -18,7 +18,7 @@
     so the CSS vanished on the first refresh after any edit. Owning a
     filename the theme does not use avoids the collision entirely.
   {%- endcomment -%}
-  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="icon" href="{{ '/assets/Waseda.webp' | relative_url }}" type="image/webp">
 
   {%- feed_meta -%}
