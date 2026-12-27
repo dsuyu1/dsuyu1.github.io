@@ -265,6 +265,31 @@ a:hover {
   display: block;
 }
 
+/* On phones the menu takes its own row under the site title. --header-h grows
+   to match, so sticky bars and anchor links still clear the header. */
+@media (max-width: 35rem) {
+  :root {
+    --header-h: 5rem;
+  }
+
+  .header-inner {
+    align-content: center;
+    gap: 0;
+  }
+
+  .site-nav {
+    width: calc(100% + 0.25rem);
+    margin-left: -0.25rem;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav-link {
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
 /* ==========================================================================
    Home
    ========================================================================== */
@@ -930,6 +955,34 @@ figure.highlight {
   font-size: 0.95rem;
   text-decoration: none;
 }
+
+.gh-list a.has-state {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+/* GitHub's own state colours. */
+.gh-state {
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  display: flex;
+  align-items: center;
+  height: 1.7em;
+}
+
+.gh-state svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.gh-state[data-state="open"] { color: #1a7f37; }
+.gh-state[data-state="merged"] { color: #8250df; }
+.gh-state[data-state="closed"] { color: #cf222e; }
+[data-theme="dark"] .gh-state[data-state="open"] { color: #3fb950; }
+[data-theme="dark"] .gh-state[data-state="merged"] { color: #ab7df8; }
+[data-theme="dark"] .gh-state[data-state="closed"] { color: #f85149; }
 
 .gh-item-title {
   min-width: 0;
