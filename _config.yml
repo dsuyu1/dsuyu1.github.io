@@ -9,6 +9,11 @@ description: >-
 baseurl: "" # production site is served at the domain root
 url: "https://damianvillarreal.com" # production hostname
 github_username: dsuyu1
+linkedin_username: dsuyu
+# Accounts whose repos count as your own on the homepage. The activity lists
+# show everyone else's projects first. Keep in step with GITHUB_OWN in
+# .github/workflows/github-activity.yml.
+github_own: [dsuyu1, visiutrgv]
 
 # Navigation. Add an entry here and it shows up in the header — that's the
 # whole mechanism. Order is preserved.

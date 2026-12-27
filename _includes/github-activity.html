@@ -1,6 +1,7 @@
 {%- assign gh = 'https://github.com/' | append: site.github_username -%}
 <section class="wrap gh" id="github-activity" aria-labelledby="gh-title"
-         data-src="https://raw.githubusercontent.com/{{ site.github_username }}/{{ site.github_username }}.github.io/github-data/activity.json">
+         data-src="https://raw.githubusercontent.com/{{ site.github_username }}/{{ site.github_username }}.github.io/github-data/activity.json"
+         data-own="{{ site.github_own | join: ' ' }}">
   <div class="gh-head">
     <h2 class="section-title" id="gh-title">GitHub activity</h2>
     <a href="{{ gh }}">@{{ site.github_username }}</a>

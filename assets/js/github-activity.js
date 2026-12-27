@@ -5,6 +5,9 @@
 // JSON that .github/workflows/github-activity.yml publishes. That JSON also
 // fills the lists first, and covers visitors who hit GitHub's rate limit.
 //
+// Other people's projects come first in every list, then the user's own fill
+// any rows left over.
+//
 // If nothing can be loaded, the section stays as a heading and a profile link.
 (function () {
   var root = document.getElementById("github-activity");
@@ -21,6 +24,7 @@
 
   var API = "https://api.github.com/";
   var ROWS = 6;
+  var OWN = root.dataset.own.toLowerCase().split(" ");
   var POLL_MS = 60 * 1000;
   var lists = {};
   var current = "prs";
@@ -102,12 +106,14 @@
   function setList(name, data) {
     if (JSON.stringify(data) === JSON.stringify(lists[name])) return;
     lists[name] = data;
-    if (data.total != null) {
-      root.querySelector('[data-tab="' + name + '"] .gh-count').textContent =
-        data.total.toLocaleString("en-US");
-    }
     if (name === current) drawList();
     root.querySelector(".gh-lists").hidden = false;
+  }
+
+  function setCount(name, total) {
+    if (total == null) return;
+    root.querySelector('[data-tab="' + name + '"] .gh-count').textContent =
+      total.toLocaleString("en-US");
   }
 
   function getJSON(url) {
@@ -125,19 +131,48 @@
     );
   }
 
-  function issueList(res) {
+  function issueRow(i) {
     return {
-      total: res.total_count,
-      items: res.items.map(function (i) {
-        return {
-          title: i.title,
-          url: i.html_url,
-          repo: i.repository_url.split("/repos/")[1],
-          date: i.created_at,
-          state: i.pull_request && i.pull_request.merged_at ? "merged" : i.state,
-        };
-      }),
+      title: i.title,
+      url: i.html_url,
+      repo: i.repository_url.split("/repos/")[1],
+      date: i.created_at,
+      state: i.pull_request && i.pull_request.merged_at ? "merged" : i.state,
     };
+  }
+
+  function commitRow(c) {
+    return {
+      title: c.commit.message.split("\n")[0],
+      url: c.html_url,
+      repo: c.repository.full_name,
+      date: c.commit.author.date,
+    };
+  }
+
+  function unique(items) {
+    var seen = {};
+    return items.filter(function (item) {
+      return seen[item.url] ? false : (seen[item.url] = true);
+    });
+  }
+
+  // The second search only runs when other people's projects don't fill the
+  // list, which keeps visitors well inside GitHub's 10 searches a minute.
+  function loadList(name, kind, query, sort, row) {
+    var notOwn = OWN.map(function (o) { return " -user:" + o; }).join("");
+    return search(kind, query + notOwn, sort).then(function (others) {
+      var items = others.items.map(row);
+      if (items.length >= ROWS) return setList(name, { items: items });
+      return search(kind, query, sort).then(function (all) {
+        setCount(name, all.total_count);
+        setList(name, { items: unique(items.concat(all.items.map(row))).slice(0, ROWS) });
+      });
+    });
+  }
+
+  function isOwn(item) {
+    return OWN.indexOf(item.repo.split("/")[0].toLowerCase()) !== -1;
   }
 
   function loadPublished() {
@@ -152,32 +187,17 @@
       }
       // Never replace live rows with this older copy.
       Object.keys(more).forEach(function (name) {
-        if (!lists[name]) setList(name, data[name]);
+        setCount(name, data[name].total);
+        if (!lists[name]) setList(name, { items: data[name].items });
       });
     });
   }
 
   function loadLive() {
     return Promise.all([
-      search("issues", "is:pr", "created").then(function (res) {
-        setList("prs", issueList(res));
-      }),
-      search("issues", "is:issue is:open", "created").then(function (res) {
-        setList("issues", issueList(res));
-      }),
-      search("commits", "merge:false", "author-date").then(function (res) {
-        setList("commits", {
-          total: res.total_count,
-          items: res.items.map(function (c) {
-            return {
-              title: c.commit.message.split("\n")[0],
-              url: c.html_url,
-              repo: c.repository.full_name,
-              date: c.commit.author.date,
-            };
-          }),
-        });
-      }),
+      loadList("prs", "issues", "is:pr", "created", issueRow),
+      loadList("issues", "issues", "is:issue is:open", "created", issueRow),
+      loadList("commits", "commits", "merge:false", "author-date", commitRow),
       getJSON(API + "users/" + user + "/events/public?per_page=100").then(function (events) {
         var fresh = events
           .filter(function (e) {
@@ -192,15 +212,11 @@
             };
           });
         // Events only reach back so far; keep older rows to fill the list.
-        var seen = {};
-        var items = fresh
-          .concat(lists.comments ? lists.comments.items : [])
-          .filter(function (c) {
-            return seen[c.url] ? false : (seen[c.url] = true);
-          })
-          .sort(function (a, b) {
-            return new Date(b.date) - new Date(a.date);
-          });
+        var items = unique(
+          fresh.concat(lists.comments ? lists.comments.items : [])
+        ).sort(function (a, b) {
+          return isOwn(a) - isOwn(b) || new Date(b.date) - new Date(a.date);
+        });
         setList("comments", { items: items.slice(0, ROWS) });
       }),
     ]).then(function () {

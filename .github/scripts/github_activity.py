@@ -1,6 +1,9 @@
 """Write the homepage's GitHub activity data to a JSON file.
 
-Usage: GITHUB_TOKEN=... python github_activity.py <login> <output.json>
+Usage: GITHUB_TOKEN=... GITHUB_OWN="..." python github_activity.py <login> <output.json>
+
+Lists put other people's projects first, then fill up with repositories owned
+by the accounts in GITHUB_OWN.
 
 Only public activity is written: searches use `is:public`, and comments on
 private repositories are dropped. Any API error stops the script, so a failed
@@ -57,6 +60,25 @@ def search(kind, query, sort, count):
     return request(f"/search/{kind}?{params}")
 
 
+def others_first(kind, query, sort, own, row):
+    """The newest rows from other people's repos, then the user's own."""
+    everything = search(kind, query, sort, ROWS)
+    others = search(kind, query + "".join(f" -user:{o}" for o in own), sort, ROWS)
+    rows = [row(i) for i in others["items"]]
+    seen = {r["url"] for r in rows}
+    rows += [r for r in map(row, everything["items"]) if r["url"] not in seen]
+    return {"total": everything["total_count"], "items": rows[:ROWS]}
+
+
+def commit_row(item):
+    return {
+        "title": item["commit"]["message"].split("\n")[0],
+        "url": item["html_url"],
+        "repo": item["repository"]["full_name"],
+        "date": item["commit"]["author"]["date"],
+    }
+
+
 def issue_row(item):
     merged = (item.get("pull_request") or {}).get("merged_at")
     return {
@@ -69,6 +91,7 @@ def issue_row(item):
 
 
 def main(login, output):
+    own = os.environ.get("GITHUB_OWN", login).lower().split()
     result = request("/graphql", {"query": QUERY, "variables": {"login": login}})
     if result.get("errors"):
         sys.exit(f"GraphQL error: {result['errors']}")
@@ -76,10 +99,10 @@ def main(login, output):
     calendar = user["contributionsCollection"]["contributionCalendar"]
 
     base = f"author:{login} is:public"
-    prs = search("issues", f"{base} is:pr", "created", ROWS)
-    issues = search("issues", f"{base} is:issue is:open", "created", ROWS)
+    prs = others_first("issues", f"{base} is:pr", "created", own, issue_row)
+    issues = others_first("issues", f"{base} is:issue is:open", "created", own, issue_row)
     # Merge commits only repeat the pull requests, so leave them out.
-    commits = search("commits", f"{base} merge:false", "author-date", ROWS)
+    commits = others_first("commits", f"{base} merge:false", "author-date", own, commit_row)
 
     comments = [
         {
@@ -91,6 +114,8 @@ def main(login, output):
         for c in reversed(user["issueComments"]["nodes"])
         if not c["repository"]["isPrivate"]
     ]
+    # A stable sort, so each group stays newest first.
+    comments.sort(key=lambda c: c["repo"].split("/")[0].lower() in own)
 
     data = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -104,20 +129,9 @@ def main(login, output):
                 for week in calendar["weeks"]
             ],
         },
-        "prs": {"total": prs["total_count"], "items": [issue_row(i) for i in prs["items"]]},
-        "commits": {
-            "total": commits["total_count"],
-            "items": [
-                {
-                    "title": c["commit"]["message"].split("\n")[0],
-                    "url": c["html_url"],
-                    "repo": c["repository"]["full_name"],
-                    "date": c["commit"]["author"]["date"],
-                }
-                for c in commits["items"]
-            ],
-        },
-        "issues": {"total": issues["total_count"], "items": [issue_row(i) for i in issues["items"]]},
+        "prs": prs,
+        "commits": commits,
+        "issues": issues,
         "comments": {"items": comments[:ROWS]},
     }
     with open(output, "w", encoding="utf-8") as f:
