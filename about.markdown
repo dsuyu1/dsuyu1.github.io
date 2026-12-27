@@ -38,13 +38,17 @@ I run a non-profit organization called the **Vaquero Information Security Initia
 
 ## Certifications
 I've earned the following certifications:
-- CompTIA CySA+
-- CompTIA Security+
-- CompTIA Network+
-- CompTIA SecAI+
-- AWS Certified AI Practitioner
+- Proofpoint Certified AI Data Security Specialist
+- Proofpoint Certified AI Email Security Specialist
 - AWS Certified Solutions Architect – Associate
-- Certified in Cybersecurity (CC)
+- AWS Certified AI Practitioner
+- ISC2 Certified in Cybersecurity (CC)
+- CompTIA SecAI+
+- CompTIA Security Analytics Professional (CSAP)
+- CompTIA CySA+
+- CompTIA Network+
+- CompTIA Security+
+- Google Cybersecurity Certificate
 
 ## Awards
 Benjamin A. Gilman International Scholarship
