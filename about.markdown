@@ -2,12 +2,12 @@
 layout: page
 title: About
 permalink: /about/
-description: About Damian Villarreal — computer science student.
+description: About Damian Villarreal, information security specialist and computer science master's student.
 ---
 
-I'm Damian Villarreal, a computer science student at the University of
-Texas Rio Grande Valley, interested in cybersecurity, cloud, and artificial
-intelligence.
+I'm Damian Villarreal, an information security specialist at South Texas
+College and a computer science master's student at the University of Texas Rio
+Grande Valley. I work on security research, cloud, and AI.
 
 <!-- TODO: Replace the paragraph below with specifics — what you're working on
      right now, coursework or certifications, clubs, CTF teams, internships, or jobs. This is the part

@@ -4,7 +4,8 @@ author: Damian Villarreal
 email: damian.villarreal01@utrgv.edu
 description: >-
   Notes on software, security, and systems from Damian Villarreal —
-  a computer science student writing about what he builds and breaks.
+  an information security specialist and computer science master's student
+  writing about what he builds and breaks.
 
 baseurl: "" # production site is served at the domain root
 url: "https://damianvillarreal.com" # production hostname

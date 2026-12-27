@@ -3,14 +3,14 @@ layout: default
 title: Home
 permalink: /
 description: >-
-  Damian Villarreal — computer science student with an interest in
-  cybersecurity, cloud, and artificial intelligence.
+  Damian Villarreal is an information security specialist and computer science
+  master's student working on security research, cloud, and AI.
 ---
 
 <div class="wrap">
   <div class="intro-row">
     <div class="intro-copy">
-      <h1>I&rsquo;m a computer science student with an interest in cybersecurity, cloud, and artificial intelligence.</h1>
+      <h1>I&rsquo;m an information security specialist and computer science master&rsquo;s student working on security research, cloud, and AI.</h1>
       <div class="hero-actions">
         <a class="button" href="{{ '/blog/' | relative_url }}">Read the blog</a>
         <a class="button button-ghost" href="{{ '/about/' | relative_url }}">About me</a>
