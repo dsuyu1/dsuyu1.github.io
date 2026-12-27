@@ -813,6 +813,159 @@ figure.highlight {
 }
 
 /* ==========================================================================
+   GitHub activity (home)
+   ========================================================================== */
+
+/* Keeps the hero centred in most of the first screen, with the top of the
+   activity section showing beneath it. */
+.home-content .intro-row {
+  min-height: 60vh;
+}
+
+.gh {
+  min-width: 0;
+  margin-top: 2rem;
+}
+
+.gh-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+.gh-scroll {
+  overflow-x: auto;
+  padding-block: 0.25rem;
+}
+
+.gh-months,
+.gh-grid {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 44rem;
+}
+
+.gh-months {
+  height: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+.gh-months span {
+  white-space: nowrap;
+}
+
+.gh-day {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.gh-day[data-level="1"] { background: color-mix(in srgb, var(--brand) 30%, var(--background)); }
+.gh-day[data-level="2"] { background: color-mix(in srgb, var(--brand) 52%, var(--background)); }
+.gh-day[data-level="3"] { background: color-mix(in srgb, var(--brand) 76%, var(--background)); }
+.gh-day[data-level="4"] { background: var(--brand); }
+
+.gh-note {
+  margin: 0.4rem 0 1.5rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.gh-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem -0.7rem;
+}
+
+.gh-tabs button {
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gh-tabs button:hover,
+.gh-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.gh-count {
+  margin-left: 0.2rem;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.gh-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.gh-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.6rem 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.gh-item-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gh-list a:hover .gh-item-title {
+  text-decoration: underline;
+}
+
+.gh-item-meta {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.gh-empty {
+  padding: 0.6rem 0;
+  color: var(--muted-foreground);
+}
+
+.gh-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 1rem 0 0;
+  font-size: 0.925rem;
+}
+
+.gh-updated {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+/* ==========================================================================
    404
    ========================================================================== */
 

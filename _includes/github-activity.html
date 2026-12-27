@@ -1,0 +1,28 @@
+{%- assign gh = 'https://github.com/' | append: site.github_username -%}
+<section class="wrap gh" id="github-activity" aria-labelledby="gh-title"
+         data-src="https://raw.githubusercontent.com/{{ site.github_username }}/{{ site.github_username }}.github.io/github-data/activity.json">
+  <div class="gh-head">
+    <h2 class="section-title" id="gh-title">GitHub activity</h2>
+    <a href="{{ gh }}">@{{ site.github_username }}</a>
+  </div>
+
+  <div class="gh-chart" hidden>
+    <div class="gh-scroll" tabindex="0" role="group" aria-label="Contribution heatmap">
+      <div class="gh-months" aria-hidden="true"></div>
+      <div class="gh-grid" role="img"></div>
+    </div>
+    <p class="gh-note gh-total"></p>
+  </div>
+
+  <div class="gh-lists" hidden>
+    <div class="gh-tabs" role="group" aria-label="Activity type">
+      <button type="button" data-tab="prs" aria-pressed="true">Pull requests <span class="gh-count"></span></button>
+      <button type="button" data-tab="commits" aria-pressed="false">Commits <span class="gh-count"></span></button>
+      <button type="button" data-tab="issues" aria-pressed="false">Open issues <span class="gh-count"></span></button>
+      <button type="button" data-tab="comments" aria-pressed="false">Comments</button>
+    </div>
+    <ul class="gh-list"></ul>
+    <p class="gh-more"><a href="{{ gh }}">See all on GitHub</a><span class="gh-updated"></span></p>
+  </div>
+</section>
+<script src="{{ '/assets/js/github-activity.js' | relative_url }}" defer></script>

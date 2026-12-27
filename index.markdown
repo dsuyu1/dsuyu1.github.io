@@ -22,3 +22,5 @@ description: >-
     </div>
   </div>
 </div>
+
+{% include github-activity.html %}

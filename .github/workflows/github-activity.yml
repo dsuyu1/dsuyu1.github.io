@@ -1,0 +1,46 @@
+# Refreshes the GitHub activity shown on the homepage.
+#
+# The page gets its lists live from GitHub's public API; this supplies the
+# heatmap, which needs a token, and a fallback copy of the lists.
+#
+# The data goes to its own single-commit branch, `github-data`, which the page
+# reads at runtime. `prod` never gets bot commits, and the site isn't rebuilt.
+name: GitHub activity
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [prod]
+    paths:
+      - .github/workflows/github-activity.yml
+      - .github/scripts/github_activity.py
+
+permissions:
+  contents: write
+
+concurrency: github-activity
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect public activity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/github_activity.py "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/activity.json"
+
+      - name: Publish to the github-data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan github-data
+          cp "$RUNNER_TEMP/activity.json" activity.json
+          git add activity.json
+          # The prefix stops Cloudflare Pages building a preview of this branch.
+          git commit -m "[CF-Pages-Skip] Update GitHub activity"
+          git push --force origin github-data
