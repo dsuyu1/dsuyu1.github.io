@@ -2,10 +2,11 @@
 layout: page
 title: Research
 permalink: /research/
-description: "Damian Villarreal's research on machine learning for security: federated learning and network detection."
+description: "Damian Villarreal's research on machine learning for security, detection engineering, malware analysis, and fuzzing."
 ---
 
 I work on machine learning for security at UTRGV, with a focus on federated learning and network detection.
+I also do hands-on security research through [VISI](https://visiutrgv.org/research/), the cybersecurity non-profit I run.
 
 ## Benign-behavior transfer in federated network detection
 Organizations want to train network anomaly detectors together without handing
@@ -51,3 +52,37 @@ no headline result yet.
 
 - Summer 2026 graduate research assistant work
 - Code: [github.com/dsuyu1/fedapt](https://github.com/dsuyu1/fedapt)
+
+## Detection rules tested against recorded attacks (VISI)
+I write detection rules for Linux and Windows attacks, such as cryptominers
+killing off their rivals, Akira-style checks for VMware ESXi hosts, and
+AsyncRAT-style persistence. Each rule is replayed against a lab recording of the
+attack and against ordinary admin and developer activity, and the test data is
+published so anyone can rerun it. Some of the newer rules are drafted with AI,
+labeled that way, and approved by me before they're published.
+
+I also offer the rules to other open projects. SentinelOne has accepted several
+into its community detections, and others are under review at SigmaHQ, Splunk,
+and Elastic. I've added malware families to MISP's shared threat library too.
+
+- Rules and test results: [visiutrgv.org/research/detections](https://visiutrgv.org/research/detections/)
+- How the testing works: [methodology](https://visiutrgv.org/research/methodology/)
+- Code and test data: [github.com/visiutrgv/visi-detections](https://github.com/visiutrgv/visi-detections)
+
+## Malware sandbox and threat intelligence (VISI)
+Every week, VISI runs public malware samples in a sealed lab with no internet
+access and publishes what each one did, including the ATT&CK techniques it used.
+We also publish a daily digest of malicious domains, addresses, and files, and a
+weekly threat report. All of it is free to share.
+
+- Sample reports: [malware sandbox](https://visiutrgv.org/research/sandbox/)
+- Daily and weekly reports: [reports and feeds](https://visiutrgv.org/research/reports/)
+
+## Fuzzing open-source software (VISI)
+VISI's fuzzing lab, Lapin, feeds open-source software huge amounts of generated
+input to find crashes and security bugs. The targets are written in C, C++, Go,
+Java, and Python. A person checks each report before it goes privately to the
+project's maintainers, and we only list a security finding once its fix is out
+and its advisory is public.
+
+- Projects, hours, and how it works: [fuzzing lab](https://visiutrgv.org/research/lapin/)
