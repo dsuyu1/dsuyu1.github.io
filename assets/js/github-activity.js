@@ -207,9 +207,34 @@
     return OWN.indexOf(item.repo.split("/")[0].toLowerCase()) !== -1;
   }
 
+  // Accounts that have merged the user's pull requests, with their logos.
+  function drawProjects(projects) {
+    var list = root.querySelector(".gh-projects ul");
+    list.textContent = "";
+    projects.forEach(function (project) {
+      var link = el("a");
+      link.href =
+        "https://github.com/" + project.repo + "/pulls?q=" +
+        encodeURIComponent("is:pr is:merged author:" + user);
+      link.title =
+        project.merged + " merged pull request" + (project.merged === 1 ? "" : "s");
+      var logo = el("img");
+      logo.src = project.avatar;
+      logo.alt = "";
+      logo.width = logo.height = 24;
+      link.appendChild(logo);
+      link.appendChild(el("span", "", project.name));
+      var item = el("li");
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+    root.querySelector(".gh-projects").hidden = !projects.length;
+  }
+
   function loadPublished() {
     return getJSON(root.dataset.src).then(function (data) {
       drawHeatmap(data.calendar);
+      drawProjects(data.projects || []);
       var chart = root.querySelector(".gh-chart");
       if (chart.hidden) {
         chart.hidden = false;

@@ -14,6 +14,7 @@ import os
 import sys
 import urllib.parse
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 
 API = "https://api.github.com"
@@ -33,6 +34,25 @@ query($login: String!) {
         url createdAt
         issue { title }
         repository { nameWithOwner isPrivate }
+      }
+    }
+  }
+}
+"""
+MERGED_QUERY = """
+query($search: String!, $after: String) {
+  search(query: $search, type: ISSUE, first: 100, after: $after) {
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      ... on PullRequest {
+        repository {
+          nameWithOwner isFork
+          owner {
+            login avatarUrl(size: 64)
+            ... on Organization { name }
+            ... on User { name }
+          }
+        }
       }
     }
   }
@@ -90,12 +110,55 @@ def issue_row(item):
     }
 
 
-def main(login, output):
-    own = os.environ.get("GITHUB_OWN", login).lower().split()
-    result = request("/graphql", {"query": QUERY, "variables": {"login": login}})
+def graphql(query, **variables):
+    result = request("/graphql", {"query": query, "variables": variables})
     if result.get("errors"):
         sys.exit(f"GraphQL error: {result['errors']}")
-    user = result["data"]["user"]
+    return result["data"]
+
+
+def merged_projects(login, own):
+    """Accounts that merged the user's pull requests, most merged first.
+
+    Forks are left out, since those are personal copies.
+    """
+    query = f"author:{login} is:pr is:merged is:public" + "".join(f" -user:{o}" for o in own)
+    owners = {}
+    after = None
+    while True:
+        page = graphql(MERGED_QUERY, search=query, after=after)["search"]
+        for pr in page["nodes"]:
+            repo = pr["repository"]
+            if repo["isFork"]:
+                continue
+            owner = repo["owner"]
+            entry = owners.setdefault(
+                owner["login"],
+                {
+                    "name": owner.get("name") or owner["login"],
+                    "avatar": owner["avatarUrl"],
+                    "repos": Counter(),
+                },
+            )
+            entry["repos"][repo["nameWithOwner"]] += 1
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        after = page["pageInfo"]["endCursor"]
+    projects = [
+        {
+            "name": e["name"],
+            "avatar": e["avatar"],
+            "repo": e["repos"].most_common(1)[0][0],
+            "merged": sum(e["repos"].values()),
+        }
+        for e in owners.values()
+    ]
+    return sorted(projects, key=lambda p: -p["merged"])
+
+
+def main(login, output):
+    own = os.environ.get("GITHUB_OWN", login).lower().split()
+    user = graphql(QUERY, login=login)["user"]
     calendar = user["contributionsCollection"]["contributionCalendar"]
 
     base = f"author:{login} is:public"
@@ -129,6 +192,7 @@ def main(login, output):
                 for week in calendar["weeks"]
             ],
         },
+        "projects": merged_projects(login, own),
         "prs": prs,
         "commits": commits,
         "issues": issues,
